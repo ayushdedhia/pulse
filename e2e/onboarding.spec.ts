@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { OnboardingPage } from "./fixtures";
 
 // Use ?test=onboarding to force the modal to show
@@ -122,7 +122,7 @@ test.describe("Country Selector", () => {
     const onboarding = new OnboardingPage(page);
     await onboarding.openCountrySelector();
     const searchInput = page.locator(
-      'input[placeholder="Search country or code..."]'
+      'input[placeholder="Search country or code..."]',
     );
     await expect(searchInput).toBeVisible();
   });
@@ -264,7 +264,7 @@ test.describe("Country Change Updates", () => {
     await onboarding.enterPhone("9876543210");
 
     // Should show preview like "+91 9876543210"
-    const preview = page.locator('text=/\\+91.*9876543210/');
+    const preview = page.locator("text=/\\+91.*9876543210/");
     await expect(preview).toBeVisible();
   });
 });

@@ -6,7 +6,7 @@
 /// Maximum lengths for various fields
 pub const MAX_USER_NAME_LENGTH: usize = 100;
 pub const MAX_PHONE_LENGTH: usize = 20;
-pub const MIN_PHONE_DIGITS: usize = 7;
+pub const MIN_PHONE_DIGITS: usize = 4;
 pub const MAX_PHONE_DIGITS: usize = 15;
 pub const MAX_ABOUT_LENGTH: usize = 500;
 pub const MAX_AVATAR_URL_LENGTH: usize = 2048;
@@ -184,16 +184,16 @@ mod tests {
 
     #[test]
     fn test_phone_id_too_short() {
-        // Less than 7 digits
-        assert!(validate_phone_id("123456").is_err());
-        assert!(validate_phone_id("+123456").is_err());
+        // Less than 4 digits
+        assert!(validate_phone_id("123").is_err());
+        assert!(validate_phone_id("+123").is_err());
 
-        let result = validate_phone_id("12345");
+        let result = validate_phone_id("123");
         assert!(result.unwrap_err().contains("too short"));
 
-        // Exactly 7 digits should be ok
-        assert!(validate_phone_id("1234567").is_ok());
-        assert!(validate_phone_id("+1234567").is_ok());
+        // Exactly 4 digits should be ok
+        assert!(validate_phone_id("1234").is_ok());
+        assert!(validate_phone_id("+1234").is_ok());
     }
 
     #[test]

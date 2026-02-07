@@ -6,6 +6,7 @@ interface UIStore {
   theme: Theme;
   showEmojiPicker: boolean;
   showNewChat: boolean;
+  showCreateGroup: boolean;
   showProfile: boolean;
   showContactInfo: boolean;
   searchQuery: string;
@@ -14,6 +15,7 @@ interface UIStore {
   setTheme: (theme: Theme) => void;
   setShowEmojiPicker: (show: boolean) => void;
   setShowNewChat: (show: boolean) => void;
+  setShowCreateGroup: (show: boolean) => void;
   setShowProfile: (show: boolean) => void;
   setShowContactInfo: (show: boolean) => void;
   setSearchQuery: (query: string) => void;
@@ -25,6 +27,7 @@ export const useUIStore = create<UIStore>()(
       theme: "dark",
       showEmojiPicker: false,
       showNewChat: false,
+      showCreateGroup: false,
       showProfile: false,
       showContactInfo: false,
       searchQuery: "",
@@ -37,6 +40,7 @@ export const useUIStore = create<UIStore>()(
       setShowEmojiPicker: (show) => set({ showEmojiPicker: show }),
 
       setShowNewChat: (show) => set({ showNewChat: show }),
+      setShowCreateGroup: (show) => set({ showCreateGroup: show }),
 
       setShowProfile: (show) => set({ showProfile: show }),
 

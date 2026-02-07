@@ -4,31 +4,55 @@ import { test as base, type Page } from "@playwright/test";
 export const test = base.extend<{
   appPage: Page;
 }>({
-  appPage: async ({ page }, use) => {
+  page: async ({ page }, use) => {
     // Mock Tauri invoke to prevent crashes
     await page.addInitScript(() => {
       // @ts-ignore
+      const invoke = async (cmd: string, args: any) => {
+        console.log(`Mock invoke: ${cmd}`, args);
+        if (cmd === "plugin:updater|check") return null;
+        if (cmd === "get_server_url") return "ws://localhost:9001";
+        if (cmd === "get_ws_auth_token") return "mock-token";
+        if (cmd === "init_identity") {
+          return {
+            user_id: "mock_user",
+            public_key_hex: "mock_pubkey",
+            is_new: true,
+          };
+        }
+        if (cmd === "generate_keys") return "mock_pubkey";
+        if (cmd === "get_current_user")
+          return {
+            id: "mock_user",
+            name: "Mock User",
+            phone: "1234567890",
+            is_online: true,
+          };
+        if (cmd === "connect_websocket") return true;
+        if (cmd === "broadcast_presence") return true;
+        if (cmd === "get_chats") return [];
+
+        return null;
+      };
+
+      // @ts-ignore
+      window.__TAURI_INTERNALS__ = { invoke };
+      // @ts-ignore
       window.__TAURI__ = {
-        core: {
-          invoke: async (cmd: string, args: any) => {
-            console.log(`Mock invoke: ${cmd}`, args);
-            if (cmd === "get_server_url") return "ws://localhost:9001";
-            if (cmd === "get_ws_auth_token") return "mock-token";
-            if (cmd === "init_identity")
-              return {
-                user_id: "mock_user",
-                public_key_hex: "mock_pubkey",
-                is_new: true,
-              };
-            if (cmd === "generate_keys") return "mock_pubkey";
-            return null;
-          },
-        },
+        core: { invoke },
+        transformCallback: (fn: any) => fn,
+        convertFileSrc: (url: string) => url,
+        invoke, // fallback
       };
     });
 
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    // await page.waitForLoadState("networkidle"); // Doing this globally might be risky for some tests, but good default
+    await use(page);
+  },
+
+  // Deprecated: use page instead, but kept for compatibility if any test used appPage
+  appPage: async ({ page }, use) => {
     await use(page);
   },
 });

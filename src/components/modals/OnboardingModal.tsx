@@ -38,7 +38,10 @@ function validateLocalNumber(localNumber: string): string | null {
 }
 
 // Validate the full phone number (dial code + local)
-function validateFullPhone(dialCode: string, localNumber: string): string | null {
+function validateFullPhone(
+  dialCode: string,
+  localNumber: string,
+): string | null {
   const localDigits = getDigitsOnly(localNumber);
   const dialDigits = getDigitsOnly(dialCode);
   const totalDigits = dialDigits.length + localDigits.length;
@@ -86,7 +89,8 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
   const currentUser = useUserStore((state) => state.currentUser);
   const loadCurrentUser = useUserStore((state) => state.loadCurrentUser);
 
-  const [selectedCountry, setSelectedCountry] = useState<Country>(defaultCountry);
+  const [selectedCountry, setSelectedCountry] =
+    useState<Country>(defaultCountry);
   const [localNumber, setLocalNumber] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -95,7 +99,9 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
   const dialDigits = getDigitsOnly(selectedCountry.dialCode);
   const totalDigits = dialDigits.length + localDigits.length;
 
-  const localError = localNumber.trim() ? validateLocalNumber(localNumber) : null;
+  const localError = localNumber.trim()
+    ? validateLocalNumber(localNumber)
+    : null;
   const fullError = localNumber.trim()
     ? validateFullPhone(selectedCountry.dialCode, localNumber)
     : null;
@@ -103,6 +109,10 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
   const isValid = localDigits.length >= 4 && !localError && !fullError;
 
   const handleSave = async () => {
+    console.log("[Onboarding] handleSave called", {
+      localNumber,
+      dialCode: selectedCountry.dialCode,
+    });
     if (!localNumber.trim()) {
       setError("Please enter your phone number");
       return;
@@ -119,10 +129,14 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
     try {
       // Combine dial code and local number
       const fullPhone = `${selectedCountry.dialCode}${localDigits}`;
+      console.log("[Onboarding] calling setPhoneNumber", fullPhone);
       await userService.setPhoneNumber(fullPhone);
+      console.log("[Onboarding] setPhoneNumber success, reloading user");
       await loadCurrentUser();
+      console.log("[Onboarding] loadCurrentUser success, calling onComplete");
       onComplete();
     } catch (err) {
+      console.error("[Onboarding] error:", err);
       setError(friendlyError(String(err)));
     } finally {
       setSaving(false);
@@ -136,7 +150,10 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center" style={{ top: 'var(--titlebar-height)' }}>
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center"
+      style={{ top: "var(--titlebar-height)" }}
+    >
       <div className="absolute inset-0 bg-black/60" />
 
       <div className="relative w-[480px] max-w-[92vw] rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-light)] shadow-2xl">

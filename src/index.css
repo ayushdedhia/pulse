@@ -25,8 +25,8 @@
   --text-muted: #667781;
   --bubble-outgoing: #005C4B;
   --bubble-outgoing-hover: #025144;
-  --bubble-incoming: #202C33;
-  --bubble-incoming-hover: #1D282F;
+  --bubble-incoming: #2A3942;
+  --bubble-incoming-hover: #313F48;
   --border: #2F3B43;
   --border-light: #222D34;
   --shadow: rgba(0, 0, 0, 0.3);
@@ -316,22 +316,18 @@ textarea {
 }
 
 .chat-bg-pattern {
-  background-color: var(--bg-chat);
+  background-color: #0B141A;
+  background-image: linear-gradient(rgba(11, 20, 26, 0.92), rgba(11, 20, 26, 0.92)), url("/chat-bg.jpg");
+  background-repeat: no-repeat, repeat;
+  background-size: cover, auto;
   position: relative;
 }
 
-.chat-bg-pattern::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg width='412' height='412' viewBox='0 0 412 412' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='60' cy='30' r='1.5'/%3E%3Ccircle cx='30' cy='70' r='2'/%3E%3Ccircle cx='90' cy='50' r='1'/%3E%3Ccircle cx='140' cy='20' r='1.5'/%3E%3Ccircle cx='110' cy='80' r='2'/%3E%3Ccircle cx='170' cy='60' r='1'/%3E%3Ccircle cx='200' cy='30' r='2'/%3E%3Ccircle cx='250' cy='70' r='1.5'/%3E%3Ccircle cx='220' cy='100' r='1'/%3E%3Ccircle cx='280' cy='40' r='2'/%3E%3Ccircle cx='320' cy='80' r='1.5'/%3E%3Ccircle cx='350' cy='20' r='1'/%3E%3Ccircle cx='380' cy='60' r='2'/%3E%3Ccircle cx='40' cy='130' r='1.5'/%3E%3Ccircle cx='80' cy='160' r='2'/%3E%3Ccircle cx='120' cy='140' r='1'/%3E%3Ccircle cx='160' cy='180' r='1.5'/%3E%3Ccircle cx='200' cy='150' r='2'/%3E%3Ccircle cx='240' cy='190' r='1'/%3E%3Ccircle cx='280' cy='160' r='1.5'/%3E%3Ccircle cx='320' cy='200' r='2'/%3E%3Ccircle cx='360' cy='170' r='1'/%3E%3Ccircle cx='400' cy='140' r='1.5'/%3E%3Ccircle cx='20' cy='220' r='2'/%3E%3Ccircle cx='60' cy='260' r='1'/%3E%3Ccircle cx='100' cy='240' r='1.5'/%3E%3Ccircle cx='140' cy='280' r='2'/%3E%3Ccircle cx='180' cy='250' r='1'/%3E%3Ccircle cx='220' cy='290' r='1.5'/%3E%3Ccircle cx='260' cy='260' r='2'/%3E%3Ccircle cx='300' cy='300' r='1'/%3E%3Ccircle cx='340' cy='270' r='1.5'/%3E%3Ccircle cx='380' cy='240' r='2'/%3E%3Ccircle cx='50' cy='340' r='1'/%3E%3Ccircle cx='90' cy='370' r='1.5'/%3E%3Ccircle cx='130' cy='350' r='2'/%3E%3Ccircle cx='170' cy='390' r='1'/%3E%3Ccircle cx='210' cy='360' r='1.5'/%3E%3Ccircle cx='250' cy='400' r='2'/%3E%3Ccircle cx='290' cy='370' r='1'/%3E%3Ccircle cx='330' cy='340' r='1.5'/%3E%3Ccircle cx='370' cy='380' r='2'/%3E%3Cpath d='M15 95 L25 85 L20 95 L25 105 Z' /%3E%3Cpath d='M95 15 L105 5 L100 15 L105 25 Z' /%3E%3Cpath d='M175 115 L185 105 L180 115 L185 125 Z' /%3E%3Cpath d='M255 215 L265 205 L260 215 L265 225 Z' /%3E%3Cpath d='M335 315 L345 305 L340 315 L345 325 Z' /%3E%3Crect x='45' y='195' width='8' height='8' rx='1' /%3E%3Crect x='145' y='295' width='8' height='8' rx='1' /%3E%3Crect x='245' y='95' width='8' height='8' rx='1' /%3E%3Crect x='345' y='395' width='8' height='8' rx='1' /%3E%3C/g%3E%3C/svg%3E");
-  pointer-events: none;
-}
-
-.light .chat-bg-pattern::before {
-  opacity: 0.4;
-  background-image: url("data:image/svg+xml,%3Csvg width='412' height='412' viewBox='0 0 412 412' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23DAD3C7' fill-opacity='1'%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='60' cy='30' r='1.5'/%3E%3Ccircle cx='30' cy='70' r='2'/%3E%3Ccircle cx='90' cy='50' r='1'/%3E%3Ccircle cx='140' cy='20' r='1.5'/%3E%3Ccircle cx='110' cy='80' r='2'/%3E%3Ccircle cx='170' cy='60' r='1'/%3E%3Ccircle cx='200' cy='30' r='2'/%3E%3Ccircle cx='250' cy='70' r='1.5'/%3E%3Ccircle cx='220' cy='100' r='1'/%3E%3Ccircle cx='280' cy='40' r='2'/%3E%3Ccircle cx='320' cy='80' r='1.5'/%3E%3Ccircle cx='350' cy='20' r='1'/%3E%3Ccircle cx='380' cy='60' r='2'/%3E%3Ccircle cx='40' cy='130' r='1.5'/%3E%3Ccircle cx='80' cy='160' r='2'/%3E%3Ccircle cx='120' cy='140' r='1'/%3E%3Ccircle cx='160' cy='180' r='1.5'/%3E%3Ccircle cx='200' cy='150' r='2'/%3E%3Ccircle cx='240' cy='190' r='1'/%3E%3Ccircle cx='280' cy='160' r='1.5'/%3E%3Ccircle cx='320' cy='200' r='2'/%3E%3Ccircle cx='360' cy='170' r='1'/%3E%3Ccircle cx='400' cy='140' r='1.5'/%3E%3Ccircle cx='20' cy='220' r='2'/%3E%3Ccircle cx='60' cy='260' r='1'/%3E%3Ccircle cx='100' cy='240' r='1.5'/%3E%3Ccircle cx='140' cy='280' r='2'/%3E%3Ccircle cx='180' cy='250' r='1'/%3E%3Ccircle cx='220' cy='290' r='1.5'/%3E%3Ccircle cx='260' cy='260' r='2'/%3E%3Ccircle cx='300' cy='300' r='1'/%3E%3Ccircle cx='340' cy='270' r='1.5'/%3E%3Ccircle cx='380' cy='240' r='2'/%3E%3Ccircle cx='50' cy='340' r='1'/%3E%3Ccircle cx='90' cy='370' r='1.5'/%3E%3Ccircle cx='130' cy='350' r='2'/%3E%3Ccircle cx='170' cy='390' r='1'/%3E%3Ccircle cx='210' cy='360' r='1.5'/%3E%3Ccircle cx='250' cy='400' r='2'/%3E%3Ccircle cx='290' cy='370' r='1'/%3E%3Ccircle cx='330' cy='340' r='1.5'/%3E%3Ccircle cx='370' cy='380' r='2'/%3E%3Cpath d='M15 95 L25 85 L20 95 L25 105 Z' /%3E%3Cpath d='M95 15 L105 5 L100 15 L105 25 Z' /%3E%3Cpath d='M175 115 L185 105 L180 115 L185 125 Z' /%3E%3Cpath d='M255 215 L265 205 L260 215 L265 225 Z' /%3E%3Cpath d='M335 315 L345 305 L340 315 L345 325 Z' /%3E%3Crect x='45' y='195' width='8' height='8' rx='1' /%3E%3Crect x='145' y='295' width='8' height='8' rx='1' /%3E%3Crect x='245' y='95' width='8' height='8' rx='1' /%3E%3Crect x='345' y='395' width='8' height='8' rx='1' /%3E%3C/g%3E%3C/svg%3E");
+.light .chat-bg-pattern {
+  background-color: #EFEAE2;
+  background-image: linear-gradient(rgba(239, 234, 226, 0.92), rgba(239, 234, 226, 0.92)), url("/chat-bg.jpg");
+  background-repeat: no-repeat, repeat;
+  background-size: cover, auto;
 }
 
 /* Global smooth transitions */
@@ -520,4 +516,36 @@ textarea {
 /* Disable hover effects during scroll for better performance */
 .emoji-picker-container button {
   will-change: transform;
+}
+
+/* ============================================
+   Custom Cursors - macOS Style (32px PNG)
+   ============================================ */
+
+/* macOS Arrow Cursor */
+body {
+  cursor: url("/cursors/default.png") 5 2, default;
+}
+
+/* macOS Pointer Hand Cursor */
+button,
+a,
+[role="button"],
+[role="link"],
+[role="menuitem"],
+[role="option"],
+[role="tab"],
+[onclick],
+label[for],
+summary,
+.cursor-pointer {
+  cursor: url("/cursors/pointer.png") 10 2, pointer;
+}
+
+/* macOS Text cursor */
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea,
+[contenteditable="true"],
+.cursor-text {
+  cursor: url("/cursors/text.png") 4 9, text;
 }

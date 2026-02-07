@@ -5,6 +5,7 @@ import {
   Settings,
   Sun,
   Users,
+  UserPlus,
 } from "lucide-react";
 
 import { useUIStore } from "../../store/uiStore";
@@ -16,6 +17,7 @@ export function Sidebar() {
   const toggleTheme = useUIStore((state) => state.toggleTheme);
   const setShowProfile = useUIStore((state) => state.setShowProfile);
   const setShowNewChat = useUIStore((state) => state.setShowNewChat);
+  const setShowCreateGroup = useUIStore((state) => state.setShowCreateGroup);
   const currentUser = useUserStore((state) => state.currentUser);
 
   return (
@@ -45,9 +47,14 @@ export function Sidebar() {
           tooltip="Status"
         />
         <SidebarButton
-          icon={<Users size={24} strokeWidth={1.75} />}
+          icon={<UserPlus size={24} strokeWidth={1.75} />}
           tooltip="New chat"
           onClick={() => setShowNewChat(true)}
+        />
+        <SidebarButton
+          icon={<Users size={24} strokeWidth={1.75} />}
+          tooltip="New group"
+          onClick={() => setShowCreateGroup(true)}
         />
       </nav>
 
@@ -84,6 +91,7 @@ function SidebarButton({ icon, active, tooltip, onClick }: SidebarButtonProps) {
   return (
     <button
       onClick={onClick}
+      aria-label={tooltip}
       className={`
         relative w-12 h-12 flex items-center justify-center rounded-2xl
         transition-all duration-200 group active-press

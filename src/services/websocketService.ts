@@ -27,12 +27,12 @@ export const websocketService = {
     urlPreview?: UrlPreview,
   ): Promise<boolean> => {
     return invoke<boolean>("broadcast_message", {
-      messageId,
-      chatId,
+      message_id: messageId,
+      chat_id: chatId,
       content,
-      senderId,
-      replyToId,
-      urlPreview,
+      sender_id: senderId,
+      reply_to_id: replyToId,
+      url_preview: urlPreview,
     });
   },
 

@@ -1,7 +1,7 @@
 import { useCallStore } from "../store/callStore";
 import { useUserStore } from "../store/userStore";
-import { turnService } from "./turnService";
 import type { CallMessage } from "../types";
+import { turnService } from "./turnService";
 
 // Call timeout in milliseconds (30 seconds)
 const CALL_TIMEOUT_MS = 30000;

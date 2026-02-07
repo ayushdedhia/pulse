@@ -13,7 +13,7 @@ export function DateDivider({ date }: DateDividerProps) {
 
   return (
     <div className="flex justify-center my-4">
-      <span className="px-3 py-1 bg-[var(--bg-secondary)] text-[var(--text-secondary)] text-xs rounded-lg shadow-sm">
+      <span className="px-3 py-1 bg-[var(--bubble-incoming)] text-[var(--text-secondary)] text-xs rounded-lg shadow-sm">
         {getDateLabel()}
       </span>
     </div>

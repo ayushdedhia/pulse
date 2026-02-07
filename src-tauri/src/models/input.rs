@@ -35,6 +35,18 @@ pub struct CreateChatInput {
     pub user_id: String,
 }
 
+/// Input for creating a new group chat
+#[derive(Debug, Deserialize, Validate)]
+#[garde(context(()))]
+pub struct CreateGroupChatInput {
+    #[garde(length(min = 1, max = 100))]
+    pub name: String,
+    #[garde(length(min = 1, max = 20))] // Limit to 20 initial members for safety
+    pub participant_ids: Vec<String>,
+    #[garde(length(max = 2048))]
+    pub avatar_url: Option<String>,
+}
+
 /// Input for getting messages from a chat
 #[derive(Debug, Deserialize, Validate)]
 #[garde(context(()))]

@@ -1,5 +1,5 @@
 use crate::db::Database;
-use crate::models::input::{CreateChatInput, ValidateExt};
+use crate::models::input::{CreateChatInput, CreateGroupChatInput, ValidateExt};
 use crate::models::{Chat, Message, User};
 use crate::utils::{generate_deterministic_chat_id, get_self_id};
 use tauri::State;
@@ -146,6 +146,44 @@ pub fn create_chat(db: State<'_, Database>, input: CreateChatInput) -> Result<Ch
         (&chat_id, &input.user_id, now),
     )
     .map_err(|e| e.to_string())?;
+
+    get_chat_by_id(&conn, &chat_id, &self_id)
+}
+
+#[tauri::command]
+pub fn create_group_chat(
+    db: State<'_, Database>,
+    input: CreateGroupChatInput,
+) -> Result<Chat, String> {
+    input.validate_input()?;
+
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    let now = chrono::Utc::now().timestamp_millis();
+
+    let self_id = get_self_id(&conn)?;
+    let chat_id = uuid::Uuid::new_v4().to_string();
+
+    conn.execute(
+        "INSERT INTO chats (id, type, name, avatar_url, created_at, updated_at) VALUES (?1, 'group', ?2, ?3, ?4, ?5)",
+        (&chat_id, &input.name, &input.avatar_url, now, now),
+    )
+    .map_err(|e| e.to_string())?;
+
+    // Add self as admin
+    conn.execute(
+        "INSERT INTO chat_participants (chat_id, user_id, role, joined_at) VALUES (?1, ?2, 'admin', ?3)",
+        (&chat_id, &self_id, now),
+    )
+    .map_err(|e| e.to_string())?;
+
+    // Add other participants
+    for participant_id in input.participant_ids {
+        conn.execute(
+            "INSERT INTO chat_participants (chat_id, user_id, joined_at) VALUES (?1, ?2, ?3)",
+            (&chat_id, &participant_id, now),
+        )
+        .map_err(|e| e.to_string())?;
+    }
 
     get_chat_by_id(&conn, &chat_id, &self_id)
 }

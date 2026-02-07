@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 
 import { useChatStore } from "../../store/chatStore";
 import { useUIStore } from "../../store/uiStore";
+import { CreateGroupModal } from "../modals/CreateGroupModal";
 import { NewChatModal } from "../modals/NewChatModal";
 import { ProfileModal } from "../modals/ProfileModal";
 import { ContactInfoPanel } from "../panels/ContactInfoPanel";
@@ -18,6 +19,7 @@ const DEFAULT_CHAT_LIST_WIDTH = 380;
 export function AppLayout() {
   const activeChat = useChatStore((state) => state.activeChat);
   const showNewChat = useUIStore((state) => state.showNewChat);
+  const showCreateGroup = useUIStore((state) => state.showCreateGroup);
   const showProfile = useUIStore((state) => state.showProfile);
   const showContactInfo = useUIStore((state) => state.showContactInfo);
   const [chatListWidth, setChatListWidth] = useState(DEFAULT_CHAT_LIST_WIDTH);
@@ -93,6 +95,7 @@ export function AppLayout() {
 
       {/* Modals */}
       {showNewChat && <NewChatModal />}
+      {showCreateGroup && <CreateGroupModal />}
       {showProfile && <ProfileModal />}
     </div>
   );

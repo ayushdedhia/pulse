@@ -12,6 +12,18 @@ test.describe("Messaging Stability & Presence", () => {
     const pageA = await contextA.newPage();
     const pageB = await contextB.newPage();
 
+    // 0. Attach log listeners immediately
+    pageA.on("console", (msg) => {
+      console.log(`[PageA] ${msg.type()}: ${msg.text()}`);
+      if (msg.text().includes("Initiating graceful disconnect")) {
+        console.error(`[FAILURE/PageA] Disconnect detected: ${msg.text()}`);
+      }
+    });
+
+    pageB.on("console", (msg) => {
+      console.log(`[PageB] ${msg.type()}: ${msg.text()}`);
+    });
+
     // Helpers
     const onboardingA = new OnboardingPage(pageA);
     const onboardingB = new OnboardingPage(pageB);
@@ -27,73 +39,94 @@ test.describe("Messaging Stability & Presence", () => {
         name: "Test User",
         phone: "1234567890",
         is_online: true,
+        link_previews_enabled: true,
+        about: "Hey there! I am using Pulse.",
+        avatar_url: undefined,
       };
 
+      // @ts-ignore
+      const invoke = async (cmd: string, args: any) => {
+        console.log(`[Mock] invoke: ${cmd}`, JSON.stringify(args));
+
+        if (cmd === "plugin:updater|check") return null;
+
+        if (cmd === "get_server_url") return "ws://localhost:9001";
+        if (cmd === "get_ws_auth_token") return "mock-token";
+        if (cmd === "init_identity")
+          return {
+            user_id: mockUser.id,
+            public_key_hex: "mock_pubkey",
+            is_new: true,
+          };
+        if (cmd === "generate_keys") return "mock_pubkey";
+
+        // User Service
+        if (cmd === "set_phone_number") {
+          mockUser.phone = args.phone;
+          mockUser.id = args.phone; // Use phone as ID for simplicity
+          return { ...mockUser };
+        }
+        if (cmd === "get_current_user") return { ...mockUser }; // Initially null? Or mocked user?
+        if (cmd === "update_user") return true;
+        if (cmd === "get_user") return { ...mockUser, id: args.userId };
+
+        // Contacts
+        if (cmd === "get_contacts") return [];
+        if (cmd === "add_contact")
+          return {
+            id: args.id,
+            name: args.name || "Contact",
+            phone: args.id,
+            is_online: true,
+            avatar_url: null,
+            about: "Mock contact",
+          };
+
+        // Chat Service
+        if (cmd === "create_chat")
+          return {
+            id: "mock_" + args.partner_id,
+            chat_type: "individual",
+            name: args.partner_id,
+            participant: {
+              id: args.partner_id,
+              name: "User B",
+              is_online: true,
+            },
+            last_message: null,
+            unread_count: 0,
+          };
+        if (cmd === "get_chats") return [];
+        if (cmd === "get_chat_history") return [];
+
+        if (cmd === "broadcast_message") return true;
+        if (cmd === "broadcast_presence") return true;
+        if (cmd === "disconnect_websocket") return true;
+
+        // Group chat (just in case accessed by stability test accidentally)
+        if (cmd === "create_group_chat")
+          return {
+            id: "mock_group",
+            chat_type: "group",
+            name: "Mock Group",
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            unread_count: 0,
+            last_message: null,
+          };
+
+        return null;
+      };
+
+      // @ts-ignore
+      window.__TAURI_INTERNALS__ = { invoke };
       // @ts-ignore
       window.__TAURI__ = {
-        core: {
-          invoke: async (cmd: string, args: any) => {
-            console.log(`[Mock] invoke: ${cmd}`, JSON.stringify(args));
-
-            if (cmd === "get_server_url") return "ws://localhost:9001";
-            if (cmd === "get_ws_auth_token") return "mock-token";
-            if (cmd === "init_identity")
-              return {
-                user_id: mockUser.id,
-                public_key_hex: "mock_pubkey",
-                is_new: true,
-              };
-            if (cmd === "generate_keys") return "mock_pubkey";
-
-            // User Service
-            if (cmd === "set_phone_number") {
-              mockUser.phone = args.phone;
-              mockUser.id = args.phone; // Use phone as ID for simplicity
-              return { ...mockUser };
-            }
-            if (cmd === "get_current_user") return { ...mockUser }; // Initially null? Or mocked user?
-            if (cmd === "update_user") return true;
-            if (cmd === "get_user") return { ...mockUser, id: args.userId };
-
-            // Contacts
-            if (cmd === "get_contacts") return [];
-            if (cmd === "add_contact")
-              return {
-                id: args.id,
-                name: args.name || "Contact",
-                phone: args.id,
-                is_online: true,
-                avatar_url: null,
-              };
-
-            // Chat Service
-            if (cmd === "create_chat")
-              return {
-                id: "mock_" + args.partner_id,
-                chat_type: "direct",
-                name: args.partner_id,
-                participant: {
-                  id: args.partner_id,
-                  name: "User B",
-                  is_online: true,
-                },
-                last_message: null,
-                unread_count: 0,
-              };
-            if (cmd === "get_chats") return [];
-            if (cmd === "get_chat_history") return [];
-
-            if (cmd === "broadcast_message") return true;
-            if (cmd === "broadcast_presence") return true;
-            if (cmd === "disconnect_websocket") return true;
-
-            return null;
-          },
-        },
+        core: { invoke },
+        transformCallback: (fn: any) => fn,
+        convertFileSrc: (url: string) => url,
+        invoke, // fallback
       };
-      // v1 compat just in case
-      // @ts-ignore
-      window.__TAURI__.invoke = window.__TAURI__.core.invoke;
     };
 
     await pageA.addInitScript(mockTauri);
@@ -129,13 +162,11 @@ test.describe("Messaging Stability & Presence", () => {
     await pageA.click(`text="User B"`);
 
     // 5. Monitor Console Logs for Disconnects on Page A
+    // 5. Monitor Console Logs (Set up at start)
     const disconnectLogs: string[] = [];
-    pageA.on("console", (msg) => {
-      if (msg.text().includes("Initiating graceful disconnect")) {
-        disconnectLogs.push(msg.text());
-        console.error(`[FAILURE] Disconnect detected: ${msg.text()}`);
-      }
-    });
+    // Listeners already attached above, we just check logs later if needed
+    // But since we are printing them, we don't strictly need to accumulate unless asserting.
+    // Let's keep a disconnect check via the global listener or just rely on output for now.
 
     // 6. Send Message
     await chatPageA.sendMessage("Hello World");

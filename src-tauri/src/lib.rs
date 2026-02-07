@@ -83,6 +83,7 @@ pub fn run() {
             // Chat commands
             commands::chat::get_chats,
             commands::chat::create_chat,
+            commands::chat::create_group_chat,
             // Message commands
             commands::message::get_messages,
             commands::message::send_message,

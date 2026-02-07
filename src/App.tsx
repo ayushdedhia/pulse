@@ -78,6 +78,16 @@ function App() {
     (isTestMode ||
       (isInitialized && isNewIdentity && !!currentUser && chats.length === 0));
 
+  console.log("[App] State:", {
+    onboardingComplete,
+    isTestMode,
+    isInitialized,
+    isNewIdentity,
+    hasUser: !!currentUser,
+    chatCount: chats.length,
+    showOnboarding,
+  });
+
   return (
     <WebSocketProvider>
       <AppLayout />

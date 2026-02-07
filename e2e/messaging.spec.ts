@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { ChatListPage, ChatPage } from "./fixtures";
 
 test.describe("Messaging", () => {
@@ -82,7 +82,9 @@ test.describe("Messaging", () => {
     expect(await replyButton.isVisible()).toBe(true);
   });
 
-  test("should show reply bar when clicking Reply in context menu", async ({ page }) => {
+  test("should show reply bar when clicking Reply in context menu", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1000);
@@ -166,7 +168,9 @@ test.describe("Messaging", () => {
     expect(await replyBar.isVisible()).toBe(false);
   });
 
-  test("should dismiss context menu when clicking outside", async ({ page }) => {
+  test("should dismiss context menu when clicking outside", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1000);

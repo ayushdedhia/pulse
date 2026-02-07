@@ -1,7 +1,9 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Presence", () => {
-  test("should load app and check for presence indicators", async ({ page }) => {
+  test("should load app and check for presence indicators", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(2000);
@@ -11,7 +13,10 @@ test.describe("Presence", () => {
     await expect(body).toBeVisible();
 
     // Check if we're on chat list
-    const chatsVisible = await page.locator('text="Chats"').isVisible().catch(() => false);
+    const chatsVisible = await page
+      .locator('text="Chats"')
+      .isVisible()
+      .catch(() => false);
 
     if (chatsVisible) {
       // Look for online indicator (green dot)
@@ -35,7 +40,10 @@ test.describe("Presence", () => {
 
     // Filter out expected errors (WebSocket connection failures are ok if server not running)
     const criticalErrors = errors.filter(
-      (e) => !e.includes("WebSocket") && !e.includes("Failed to connect") && !e.includes("invoke")
+      (e) =>
+        !e.includes("WebSocket") &&
+        !e.includes("Failed to connect") &&
+        !e.includes("invoke"),
     );
 
     expect(criticalErrors.length).toBe(0);

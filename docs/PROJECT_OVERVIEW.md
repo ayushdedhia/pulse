@@ -28,11 +28,11 @@ A WhatsApp-like desktop chat application built with Tauri (Rust backend) + React
 - [x] Typing indicators (animated)
 - [x] Emoji picker
 - [x] File/image attachment UI (buttons ready)
-- [ ] Voice message support
+- [ ] Voice message support (mic button UI present; recording/send flow not implemented)
 - [x] Dark/Light theme toggle
 - [x] Resizable chat list panel (280-500px)
 - [x] Smooth animations (fade-in, slide-up, scale-in)
-- [ ] Splash screen
+- [x] Splash screen (HTML/CSS splash with fade-out after React mount)
 - [x] Message reply (WhatsApp-style hover dropdown menu)
 
 ### Core Features
@@ -43,7 +43,7 @@ A WhatsApp-like desktop chat application built with Tauri (Rust backend) + React
 - [x] Message encryption (E2E) - X25519 key exchange + AES-256-GCM
 - [ ] Push notifications
 - [x] Message search (backend command ready)
-- [ ] Media gallery
+- [ ] Media gallery (attachment menu UI present; gallery browser not implemented)
 - [x] Contact management (backend commands ready)
 - [x] Profile settings modal
 
@@ -59,7 +59,7 @@ A WhatsApp-like desktop chat application built with Tauri (Rust backend) + React
 - [x] E2E Crypto Commands: generate_keys, get_public_key, init_chat_session, encrypt_message, decrypt_message, has_chat_session
 - [x] Persistent key storage: init_identity, store_peer_key, get_peer_key, ensure_chat_session
 - [x] TURN server integration: get_turn_credentials (Metered.ca API)
-- [ ] File upload/storage
+- [ ] File upload/storage (chat media upload/storage pending; profile avatar upload is implemented)
 
 ## Design Reference
 
@@ -76,7 +76,7 @@ A WhatsApp-like desktop chat application built with Tauri (Rust backend) + React
 
 - Full UI prototype complete with WhatsApp-like styling
 - SQLite backend with seed data
-- All major components implemented
+- All major core messaging components implemented
 - Theme switching (dark/light) working
 - Resizable chat list panel
 - **Frontend fully connected to backend** (Tauri IPC)
@@ -99,10 +99,9 @@ A WhatsApp-like desktop chat application built with Tauri (Rust backend) + React
     - Public keys stored in SQLite (`public_keys` table)
     - Peer public keys cached and persisted for automatic session re-derivation
     - Uses `keyring` crate for cross-platform secure storage
-- **Multi-instance P2P messaging working**
-  - First instance becomes WebSocket server (port 9001)
-  - Second instance auto-connects as client relay
-  - Messages sync in real-time between instances
+- **Multi-instance messaging working**
+  - All instances connect to the central `pulse-server` (port 9001)
+  - Messages sync in real-time between instances via the server
   - Deterministic chat IDs (both parties have same chat ID)
   - Auto-creates sender as contact when receiving message from unknown user
   - Profile modal shows copyable Pulse ID for sharing
@@ -122,6 +121,14 @@ A WhatsApp-like desktop chat application built with Tauri (Rust backend) + React
   - JetBrains Mono font for IDs, IPs, phone numbers, unread counts
   - Attachment menu closes on outside click
   - Message input vertically centered
+- **Splash screen**
+  - Startup splash is rendered in `index.html` and removed after app mount in `main.tsx`
+- **Contact editing (partial)**
+  - Contact alias (`display_name`) can be edited from Contact Info panel
+  - Contact phone editing from Contact Info is still pending
+- **File/image handling (partial)**
+  - Profile avatar upload is implemented (file picker + backend storage/validation)
+  - Chat media upload/preview pipeline is still pending
 - **Message delivery receipts (double ticks)**
   - Single tick (✓): Message sent from device
   - Double gray tick (✓✓): Message delivered to recipient's device
@@ -183,16 +190,16 @@ A WhatsApp-like desktop chat application built with Tauri (Rust backend) + React
 
 - [x] **Auto-updater** - Tauri plugin for seamless updates via GitHub Releases
 - [ ] Voice message recording
-- [ ] File/image upload and preview
+- [ ] File/image upload and preview (chat media pending; profile avatar upload already implemented)
 - [x] Store encryption keys persistently
-- [ ] Edit contact details (name, phone) from chat header or contact list
+- [ ] Edit contact details (name is implemented via contact alias; phone editing is pending)
 - [x] Save profile changes (name, about) in ProfileModal
 
 ## Notes
 
 - Offline-first architecture (local SQLite)
 - Networking/cloud sync to be added later
-- WebSocket binds to 0.0.0.0:9001 (accessible on LAN)
+- `pulse-server` binary binds to 0.0.0.0:9001 (accessible on LAN for testing)
 - Multi-instance works on same machine via separate Tauri configs
 - Custom titlebar requires capabilities/default.json for window permissions in Tauri 2.0
 

@@ -9,4 +9,18 @@ export const chatService = {
   createChat: (userId: string): Promise<Chat> => {
     return invoke<Chat>("create_chat", { input: { user_id: userId } });
   },
+
+  createGroupChat: (
+    name: string,
+    participantIds: string[],
+    avatarUrl?: string,
+  ): Promise<Chat> => {
+    return invoke<Chat>("create_group_chat", {
+      input: {
+        name,
+        participant_ids: participantIds,
+        avatar_url: avatarUrl,
+      },
+    });
+  },
 };

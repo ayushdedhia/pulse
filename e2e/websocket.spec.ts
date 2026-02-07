@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("WebSocket Connection", () => {
   test("should load app without crashing", async ({ page }) => {
@@ -29,7 +29,7 @@ test.describe("WebSocket Connection", () => {
         log.includes("WebSocket") ||
         log.includes("Connected") ||
         log.includes("Pulse server") ||
-        log.includes("connecting")
+        log.includes("connecting"),
     );
 
     // WebSocket activity should be present (either success or error is fine)

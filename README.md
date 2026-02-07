@@ -9,21 +9,20 @@ A WhatsApp-like desktop chat application with end-to-end encryption, built with 
 
 ## Features
 
-- **Real-time Messaging** — WebSocket-based P2P communication
+- **Real-time Messaging** — WebSocket-based communication via Central Server
 - **End-to-End Encryption** — X25519 key exchange + AES-256-GCM
 - **Offline-First** — Local SQLite database
-- **LAN Support** — Connect with peers on the same network
 - **Dark/Light Theme** — WhatsApp-inspired design
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | React, TypeScript, Tailwind CSS, Zustand |
-| Backend | Tauri 2.0, Rust |
-| Database | SQLite (rusqlite) |
-| Real-time | WebSocket (tokio-tungstenite) |
-| Encryption | x25519-dalek, aes-gcm |
+| Layer      | Technology                               |
+| ---------- | ---------------------------------------- |
+| Frontend   | React, TypeScript, Tailwind CSS, Zustand |
+| Backend    | Tauri 2.0, Rust                          |
+| Database   | SQLite (rusqlite)                        |
+| Real-time  | WebSocket (tokio-tungstenite)            |
+| Encryption | x25519-dalek, aes-gcm                    |
 
 ## Getting Started
 
@@ -55,13 +54,17 @@ npm run tauri build
 
 ## Multi-Instance Testing
 
-Test P2P messaging on the same machine:
+Test messaging between two local instances connecting to the same server:
 
 ```bash
-# Terminal 1: Main instance (becomes WebSocket server)
+# Terminal 1: Start the Central Server
+cd pulse-server
+cargo run
+
+# Terminal 2: Main instance
 npm run tauri dev
 
-# Terminal 2: Test instance (connects as client)
+# Terminal 3: Test instance (creates separate data directory)
 npm run tauri:test
 ```
 
@@ -78,7 +81,7 @@ pulse/
 │   ├── src/
 │   │   ├── commands/       # IPC handlers
 │   │   ├── models/         # Data structures
-│   │   ├── websocket/      # Real-time server
+│   │   ├── websocket/      # Real-time client
 │   │   └── crypto/         # E2E encryption
 │   └── Cargo.toml
 └── package.json
@@ -86,10 +89,10 @@ pulse/
 
 ## How It Works
 
-1. First instance starts a WebSocket server on port 9001
-2. Additional instances connect as clients
-3. Messages are encrypted client-side before transmission
-4. Each chat has unique session keys derived via X25519 + HKDF
+1. **Central Server**: A stateless WebSocket server (in `pulse-server/`) relays messages.
+2. **Clients Connect**: All app instances connect to this server (default: `localhost:9001`).
+3. **E2E Encryption**: Messages are encrypted client-side before transmission. The server cannot read them.
+4. **Session Keys**: Each chat has unique session keys derived via X25519 + HKDF.
 
 ## License
 

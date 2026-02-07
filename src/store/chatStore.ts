@@ -13,10 +13,19 @@ interface ChatStore {
   loadChats: () => Promise<void>;
   setActiveChat: (chat: Chat | null) => void;
   createChat: (userId: string) => Promise<Chat>;
+  createGroupChat: (
+    name: string,
+    participantIds: string[],
+    avatarUrl?: string,
+  ) => Promise<Chat>;
   updateChatLastMessage: (chatId: string, message: Message) => void;
   clearUnreadCount: (chatId: string) => void;
   addChat: (chat: Chat) => void;
-  updateUserStatus: (userId: string, isOnline: boolean, lastSeen?: number) => void;
+  updateUserStatus: (
+    userId: string,
+    isOnline: boolean,
+    lastSeen?: number,
+  ) => void;
 }
 
 export const useChatStore = create<ChatStore>((set) => ({
@@ -70,13 +79,27 @@ export const useChatStore = create<ChatStore>((set) => ({
     return chat;
   },
 
+  createGroupChat: async (name, participantIds, avatarUrl) => {
+    const chat = await chatService.createGroupChat(
+      name,
+      participantIds,
+      avatarUrl,
+    );
+
+    set((state) => ({
+      chats: [chat, ...state.chats],
+    }));
+
+    return chat;
+  },
+
   updateChatLastMessage: (chatId: string, message: Message) => {
     set((state) => ({
       chats: state.chats
         .map((chat) =>
           chat.id === chatId
             ? { ...chat, last_message: message, updated_at: message.created_at }
-            : chat
+            : chat,
         )
         .sort((a, b) => b.updated_at - a.updated_at),
     }));
@@ -85,7 +108,7 @@ export const useChatStore = create<ChatStore>((set) => ({
   clearUnreadCount: (chatId: string) => {
     set((state) => ({
       chats: state.chats.map((chat) =>
-        chat.id === chatId ? { ...chat, unread_count: 0 } : chat
+        chat.id === chatId ? { ...chat, unread_count: 0 } : chat,
       ),
     }));
   },
@@ -103,25 +126,25 @@ export const useChatStore = create<ChatStore>((set) => ({
       chats: state.chats.map((chat) =>
         chat.participant?.id === userId
           ? {
-            ...chat,
-            participant: {
-              ...chat.participant,
-              is_online: isOnline,
-              ...(lastSeen ? { last_seen: lastSeen } : {})
-            },
-          }
-          : chat
+              ...chat,
+              participant: {
+                ...chat.participant,
+                is_online: isOnline,
+                ...(lastSeen ? { last_seen: lastSeen } : {}),
+              },
+            }
+          : chat,
       ),
       activeChat:
         state.activeChat?.participant?.id === userId
           ? {
-            ...state.activeChat,
-            participant: {
-              ...state.activeChat.participant,
-              is_online: isOnline,
-              ...(lastSeen ? { last_seen: lastSeen } : {})
-            },
-          }
+              ...state.activeChat,
+              participant: {
+                ...state.activeChat.participant,
+                is_online: isOnline,
+                ...(lastSeen ? { last_seen: lastSeen } : {}),
+              },
+            }
           : state.activeChat,
     }));
   },
